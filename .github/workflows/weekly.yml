@@ -1,0 +1,31 @@
+name: Weekly learning data
+on:
+  schedule:
+    - cron: "17 3 * * 1"     # adds the newest measurements; the daily forecast then trains on them
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: daily
+jobs:
+  dataset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - run: mkdir -p data/raw && python src/download_pm.py && python src/download_weather.py
+      - name: Build, and stop if any days were lost
+        run: |
+          before=$(wc -l < data/dataset.csv)
+          python src/build_dataset.py
+          test "$(wc -l < data/dataset.csv)" -ge "$before"
+      - name: Save the dataset
+        run: |
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          git add data
+          git diff --cached --quiet || (git commit -qm "New learning data $(date -u +%F)" && git push)
