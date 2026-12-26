@@ -1,0 +1,42 @@
+{
+ "made_at": "2026-12-26T10:54Z",
+ "last_day": {
+  "date": "2026-12-25",
+  "pm25": 24.6
+ },
+ "forecast": [
+  {
+   "date": "2026-12-26",
+   "pm25": 21.5,
+   "weather": {
+    "temp_min": 0.8,
+    "temp_max": 2.6,
+    "wind": 6.1,
+    "rain": 0.4,
+    "inversion": -4.7
+   }
+  },
+  {
+   "date": "2026-12-27",
+   "pm25": 32.3,
+   "weather": {
+    "temp_min": -2.6,
+    "temp_max": 6.2,
+    "wind": 3.1,
+    "rain": 0.1,
+    "inversion": -4.0
+   }
+  },
+  {
+   "date": "2026-12-28",
+   "pm25": 51.4,
+   "weather": {
+    "temp_min": -0.1,
+    "temp_max": 6.3,
+    "wind": 2.7,
+    "rain": 0.8,
+    "inversion": -3.2
+   }
+  }
+ ]
+}
