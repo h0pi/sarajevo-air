@@ -1,15 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="bs">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sarajevo air: next 3 days</title>
-<meta name="description" content="How clean the air in Sarajevo will be today, tomorrow and the day after.">
+<title data-bs="Zrak u Sarajevu: naredna 3 dana" data-en="Sarajevo air: next 3 days">Zrak u Sarajevu: naredna 3 dana</title>
+<script src="lang.js"></script>
+<meta name="description" content="Kakav će biti zrak u Sarajevu danas, sutra i prekosutra.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}
+@view-transition{navigation:auto}
 *{box-sizing:border-box;margin:0}
 body{background:#0b0d10;color:#fff;font:400 17px/1.5 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .page{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;
@@ -25,6 +27,13 @@ body{background:#0b0d10;color:#fff;font:400 17px/1.5 Geist,system-ui,sans-serif;
 @keyframes drift{to{transform:translateX(-50%)}}
 .shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(8,10,14,.3),rgba(8,10,14,.12) 42%,rgba(8,10,14,.1) 55%,rgba(8,10,14,.86) 100%)}
 
+html[lang=bs] [lang=en],html[lang=en] [lang=bs]{display:none}
+.nav{display:flex;align-items:center;gap:28px}
+.btn{all:unset;font:500 18px/44px Geist,system-ui,sans-serif;color:#fff;cursor:pointer;white-space:nowrap}
+.btn:hover{text-decoration:underline;text-underline-offset:5px}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:3px}
+.nav{position:absolute;top:calc(clamp(28px,5vh,56px) - 9px);right:clamp(22px,5vw,80px)}
+@media(max-width:760px){.nav{position:static;justify-content:space-between;margin:-12px 0 14px}}
 h1{font-weight:600;font-size:clamp(50px,8.6vw,132px);line-height:.96;letter-spacing:-.045em;max-width:14ch;text-wrap:balance}
 h1.long{font-size:clamp(40px,5.8vw,88px)}
 .tip{margin-top:20px;font-size:clamp(19px,2vw,26px);color:#fff}
@@ -54,33 +63,39 @@ footer a{color:inherit;text-underline-offset:3px;text-decoration-color:rgba(255,
     <div class="smoke"><svg preserveAspectRatio="none"><filter id="n" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".0014 .0036" numOctaves="4" seed="8"/><feColorMatrix values="0 0 0 0 .62  0 0 0 0 .54  0 0 0 0 .46  0 2.6 0 0 -.95"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg></div>
   </div>
   <div class="shade"></div>
+  <div>
+  <nav class="nav"><a class="btn" href="detaljno.html"><span lang="bs">Detaljno</span><span lang="en">Details</span></a><button class="btn" id="lang"><span lang="bs" aria-label="Switch to English">EN</span><span lang="en" aria-label="Prebaci na bosanski">BS</span></button></nav>
   <main aria-live="polite">
-    <p class="place" id="when">Sarajevo air quality</p>
+    <p class="place" id="when"></p>
     <h1 id="head"></h1>
     <p class="tip" id="tip"></p>
   </main>
+  </div>
   <div>
-    <div class="days" id="days" role="group" aria-label="Choose a day"></div>
-    <footer><p>This is not a finished product. The model keeps learning from new real measurements to become more accurate.</p>
-      <p>Developed by <a href="https://ammarhopovac.com">Ammar Hopovac</a></p></footer>
+    <div class="days" id="days" role="group" aria-label="Dan / Day"></div>
+    <footer><p><span lang="bs">Ovo nije gotov proizvod. Model i dalje uči iz novih stvarnih mjerenja da bi bio tačniji.</span><span lang="en">This is not a finished product. The model keeps learning from new real measurements to become more accurate.</span></p>
+      <p><span lang="bs">Izrada:</span><span lang="en">Developed by</span> <a href="https://ammarhopovac.com">Ammar Hopovac</a></p></footer>
   </div>
 </div>
 <script>
 const local = ['localhost','127.0.0.1'].includes(location.hostname);
 const $ = id => document.getElementById(id);
 const LEVELS = [   // US EPA daily PM2.5 scale: PM2.5 from-to, AQI from-to
-  [0, 9, 0, 50, 'Good', '#5fd08f', 'Clean air. Enjoy it.'],
-  [9.1, 35.4, 51, 100, 'Moderate', '#f3d34b', 'Fine for most people.'],
-  [35.5, 55.4, 101, 150, 'Unhealthy for sensitive groups', '#f5853f', 'Take it easy if you have asthma.'],
-  [55.5, 125.4, 151, 200, 'Unhealthy', '#ef5350', 'Spend less time outside.'],
-  [125.5, 225.4, 201, 300, 'Very unhealthy', '#b07be8', 'Stay inside if you can.'],
-  [225.5, 325.4, 301, 500, 'Hazardous', '#d0557c', 'Stay inside and close the windows.']];
+  [0, 9, 0, 50, '#5fd08f', {bs:['Dobar','Zrak je čist. Uživajte.'], en:['Good','Clean air. Enjoy it.']}],
+  [9.1, 35.4, 51, 100, '#f3d34b', {bs:['Umjereno zagađen','U redu za većinu ljudi.'], en:['Moderate','Fine for most people.']}],
+  [35.5, 55.4, 101, 150, '#f5853f', {bs:['Nezdrav za osjetljive grupe','Čuvajte se ako imate astmu.'], en:['Unhealthy for sensitive groups','Take it easy if you have asthma.']}],
+  [55.5, 125.4, 151, 200, '#ef5350', {bs:['Nezdrav','Provodite manje vremena vani.'], en:['Unhealthy','Spend less time outside.']}],
+  [125.5, 225.4, 201, 300, '#b07be8', {bs:['Vrlo nezdrav','Ostanite unutra ako možete.'], en:['Very unhealthy','Stay inside if you can.']}],
+  [225.5, 325.4, 301, 500, '#d0557c', {bs:['Opasan','Ostanite unutra i zatvorite prozore.'], en:['Hazardous','Stay inside and close the windows.']}]];
 const level = v => LEVELS.find(l => Math.floor(v*10)/10 <= l[1]) || LEVELS[5];
 const aqi = v => { const [a,b,c,d] = level(v); return Math.min(500, Math.round(c + (Math.floor(v*10)/10 - a) / (b - a) * (d - c))); };
 const D = s => new Date(s + 'T12:00Z');
 const today = D(new Date().toLocaleDateString('en-CA', {timeZone:'Europe/Sarajevo'}));
-const day = s => { const n = Math.round((D(s) - today) / 864e5), w = D(s).toLocaleDateString('en-GB', {weekday:'long', timeZone:'UTC'});
-  return n === 0 ? ['Today','today'] : n === 1 ? ['Tomorrow','tomorrow'] : [w, w]; };
+const WEEKDAYS = {bs:['nedjelja','ponedjeljak','utorak','srijeda','četvrtak','petak','subota'], en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']};
+const TEXT = {bs:{place:'Kvalitet zraka u Sarajevu', near:['danas','sutra'], none:['Trenutno nema prognoze','Pogledajte ponovo sutra.']},
+  en:{place:'Sarajevo air quality', near:['today','tomorrow'], none:['No forecast right now','Please check again tomorrow.']}};
+const day = s => TEXT[lang].near[Math.round((D(s) - today) / 864e5)] || WEEKDAYS[lang][D(s).getUTCDay()];
+const cap = w => w[0].toUpperCase() + w.slice(1);
 
 // Smog strength. Measured at Sarajevo airport in 32,000 dry hours without fog: about 10 km visibility up to PM2.5 90,
 // 7 km at 150, 5 km at 190, 4 km at 240. That is 0.0035 of the light lost per km for every µg/m³.
@@ -103,27 +118,34 @@ function setSmog(pm, animate){
   frame = requestAnimationFrame(step);
 }
 
-function pick(days, i, animate){
-  const l = level(days[i].pm25);
-  $('when').textContent = `Sarajevo air quality, ${day(days[i].date)[1]}`;
-  $('head').textContent = l[4]; $('head').className = l[4].length > 16 ? 'long' : '';
-  $('tip').textContent = l[6];
-  setSmog(days[i].pm25, animate);
-  [...$('days').children].forEach((b,j) => b.setAttribute('aria-pressed', i === j));
+let days, picked = 0;
+function render(animate){
+  if (!days) return;
+  const l = days.length && level(days[picked].pm25), [name, tip] = l ? l[5][lang] : TEXT[lang].none;
+  $('when').textContent = TEXT[lang].place + (l ? ', ' + day(days[picked].date) : '');
+  $('head').textContent = name; $('head').className = name.length > 14 ? 'long' : '';
+  $('tip').textContent = tip;
+  if (!l) return;
+  setSmog(days[picked].pm25, animate);
+  [...$('days').children].forEach((b,i) => {
+    const f = days[i], l = level(f.pm25);
+    b.innerHTML = `<span>${cap(day(f.date))}</span><b><i style="background:${l[4]}"></i>${aqi(f.pm25)}<small>AQI</small></b><em>${l[5][lang][0]}</em>`;
+    b.setAttribute('aria-pressed', i === picked);
+  });
 }
+addEventListener('lang', () => render());
 const load = () => fetch(local ? '../live/latest.json' : 'https://raw.githubusercontent.com/h0pi/sarajevo-air/main/live/latest.json', {cache:'no-cache'})
   .then(r => { if (!r.ok) throw 0; return r.json(); });
 load().catch(() => new Promise(r => setTimeout(r, 1500)).then(load))      // one retry if the connection drops
   .then(j => {
     const test = local && new URLSearchParams(location.search).get('pm');      // local preview only: ?pm=20,90,200
     if (test) test.split(',').forEach((v,i) => j.forecast[i].pm25 = +v);
-    const days = j.forecast.filter(f => D(f.date) >= today);
-    if (!days.length) throw 0;
-    $('days').innerHTML = days.map(f => { const l = level(f.pm25); return `<button class="day"><span>${day(f.date)[0]}</span><b><i style="background:${l[5]}"></i>${aqi(f.pm25)}<small>AQI</small></b><em>${l[4]}</em></button>`; }).join('');
-    [...$('days').children].forEach((b,i) => b.onclick = () => pick(days, i, true));
-    pick(days, 0);
+    days = j.forecast.filter(f => D(f.date) >= today);
+    $('days').innerHTML = days.map(() => '<button class="day"></button>').join('');
+    [...$('days').children].forEach((b,i) => b.onclick = () => { picked = i; render(true); });
+    render();
   })
-  .catch(() => { $('head').textContent = 'No forecast right now'; $('tip').textContent = 'Please check again tomorrow.'; });
+  .catch(() => { days = []; render(); });
 </script>
 </body>
 </html>
