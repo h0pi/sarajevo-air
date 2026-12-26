@@ -1,0 +1,29 @@
+name: Daily forecast
+on:
+  schedule:
+    - cron: "17 1 * * *"     # shortly after midnight in Sarajevo
+    - cron: "17 5 * * *"     # second try if the measurements were late
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: daily
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - run: python src/predict.py
+        env:
+          OPENAQ_API_KEY: ${{ secrets.OPENAQ_API_KEY }}
+      - name: Save the forecast
+        run: |
+          git config user.name "$(git log -1 --format=%an)"
+          git config user.email "$(git log -1 --format=%ae)"
+          mkdir -p live && git add live
+          git diff --cached --quiet || (git commit -qm "Forecast $(date -u +%F)" && git push)

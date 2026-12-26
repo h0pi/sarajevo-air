@@ -16,10 +16,10 @@ TEST_START = pd.Timestamp("2025-10-01")
 COLD, DIRTY = [10, 11, 12, 1, 2, 3], 75      # cold half-year; "dirty" day = daily mean above 75
 
 
-def xy(df, k):
+def xy(df, k, need_target=True):
     """Inputs + target for the model that predicts k days ahead (rows without a measured target are dropped).
     18 inputs, plus the weather of the days in between: pollution builds up over several calm days (5 more for k=2, 10 for k=3)."""
-    d = df[df[f"target_d{k}"].notna()]
+    d = df[df[f"target_d{k}"].notna()] if need_target else df
     x = d[PM + [f"{c}_d{k}" for c in DAY]].copy()
     x.columns = PM + DAY
     for j in range(1, k):

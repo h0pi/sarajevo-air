@@ -17,7 +17,11 @@ HOLIDAYS = {(1, 1), (1, 2), (3, 1), (5, 1), (5, 2), (5, 9), (11, 25)}   # fixed-
 
 def clean_pm():
     d = pd.concat([pd.read_parquet(f) for f in sorted(RAW.glob("embassy_2*.parquet"))])
-    s = pd.Series(d.value.astype(float).values, index=pd.to_datetime(d.datetime, utc=True)).sort_index()
+    return clean(pd.Series(d.value.astype(float).values, index=pd.to_datetime(d.datetime, utc=True)))
+
+
+def clean(s):
+    s = s.sort_index()
     s = s[~s.index.duplicated()].asfreq("h")
     n = {"measured rows": int(s.notna().sum()), "-999 (no data)": int((s == -999).sum()), "985 (instrument limit)": int((s >= 985).sum())}
     s = s.mask((s < -10) | (s >= 985))
@@ -50,7 +54,7 @@ def daily_weather(h):
     return w.where(g.temperature_2m.count() >= 20)
 
 
-def build(weather_by_lead, pm, cams):
+def build(weather_by_lead, pm, cams, need_target=True):
     x = pd.DataFrame(index=pm.index)
     x["pm_today"], x["pm_yesterday"], x["pm_2days_ago"] = pm.pm, pm.pm.shift(1), pm.pm.shift(2)
     x["pm_mean_7d"] = pm.pm.rolling(7, min_periods=4).mean()
@@ -65,6 +69,8 @@ def build(weather_by_lead, pm, cams):
     for k in (1, 2, 3):
         x[f"target_d{k}"] = pm.pm.shift(-k)
     x.index.name = "date"
+    if not need_target:
+        return x
     return x[x.pm_today.notna() & x[["target_d1", "target_d2", "target_d3"]].notna().any(axis=1)]
 
 
