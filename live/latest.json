@@ -1,41 +1,41 @@
 {
- "made_at": "2026-12-31T08:00Z",
+ "made_at": "2027-01-01T08:31Z",
  "last_day": {
-  "date": "2026-12-30",
-  "pm25": 65.0
+  "date": "2026-12-31",
+  "pm25": 1.4
  },
  "forecast": [
   {
-   "date": "2026-12-31",
-   "pm25": 28.7,
-   "weather": {
-    "temp_min": 0.7,
-    "temp_max": 9.8,
-    "wind": 9.4,
-    "rain": 1.7,
-    "inversion": -3.9
-   }
-  },
-  {
    "date": "2027-01-01",
-   "pm25": 26.4,
+   "pm25": 12.0,
    "weather": {
-    "temp_min": 1.0,
-    "temp_max": 10.8,
-    "wind": 5.4,
-    "rain": 11.7,
-    "inversion": -3.8
+    "temp_min": 1.4,
+    "temp_max": 10.1,
+    "wind": 5.3,
+    "rain": 8.8,
+    "inversion": -3.7
    }
   },
   {
    "date": "2027-01-02",
+   "pm25": 12.2,
+   "weather": {
+    "temp_min": 3.5,
+    "temp_max": 7.2,
+    "wind": 11.5,
+    "rain": 27.2,
+    "inversion": -4.5
+   }
+  },
+  {
+   "date": "2027-01-03",
    "pm25": 15.6,
    "weather": {
-    "temp_min": 3.2,
-    "temp_max": 7.7,
-    "wind": 11.2,
-    "rain": 21.0,
-    "inversion": -4.3
+    "temp_min": -2.7,
+    "temp_max": 6.2,
+    "wind": 9.4,
+    "rain": 56.5,
+    "inversion": -3.5
    }
   }
  ]
